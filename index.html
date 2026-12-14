@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advisor onboarding questionnaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#f1ede7);--mut:light-dark(#5f5a53,#a69f95);--pan:light-dark(#fff,#221f1c);--line:light-dark(#cfcac2,#3a3531);--acc:#c8371e;--accInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px clamp(16px,4vw,40px)}
+header b{font-weight:700;font-size:15px}
+header span{font-size:14px;color:var(--mut)}
+.bar{height:4px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s ease}
+main{flex:1;display:grid;place-items:center;padding:24px clamp(16px,4vw,40px) 48px}
+.card{width:100%;max-width:760px;background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:clamp(24px,5vw,56px)}
+.step{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}.bar i{transition:none}}
+.num{display:flex;align-items:center;gap:8px;color:var(--acc);font-weight:700;font-size:15px;margin-bottom:12px}
+h1,h2{font-weight:700;line-height:1.08;margin:0 0 14px;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5.5vw,52px)}
+h2{font-size:clamp(26px,4.2vw,38px)}
+.help{color:var(--mut);margin:0 0 24px;max-width:62ch}
+.help ul{margin:8px 0 0;padding-left:20px}
+label.sub{display:block;font-size:14px;font-weight:500;margin:0 0 6px;color:var(--mut)}
+input,textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--line);padding:10px 2px;outline:0;border-radius:0}
+textarea{min-height:150px;resize:vertical;border:2px solid var(--line);border-radius:4px;padding:12px 14px;line-height:1.5}
+input:focus,textarea:focus{border-color:var(--acc)}
+.field{margin-bottom:22px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:28px}
+button{font:inherit;font-weight:700;font-size:17px;min-height:48px;padding:0 24px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.hint{font-size:14px;color:var(--mut)}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+.err{color:var(--acc);font-size:15px;min-height:1.4em;margin-top:10px}
+.review{border-top:1px solid var(--line);margin:0 0 8px}
+.review div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.review dt{font-weight:700;font-size:15px}
+.review dd{margin:0;grid-column:1/-1;white-space:pre-wrap;color:var(--ink)}
+.review dd.empty{color:var(--mut);font-style:italic}
+.review button{min-height:36px;padding:0 12px;font-size:14px;border-width:1px}
+.nav{position:fixed;right:16px;bottom:16px;display:flex;gap:6px}
+.nav button{min-height:44px;width:44px;padding:0;font-size:20px;background:var(--pan);color:var(--ink);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><b>Client onboarding</b><span id="count"></span></header>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+<main><div class="card"><div id="stage" aria-live="polite"><h1>Before your onboarding call</h1><p class="help">Loading…</p></div></div></main>
+<div class="nav"><button id="up" aria-label="Previous question">↑</button><button id="down" aria-label="Next question">↓</button></div>
+<script>
+{
+const Q=[
+ {id:'who',type:'contact',title:"First, who are we working with?",help:"So we can match your answers to your account."},
+ {id:'ideal',title:"Who is your ideal client?",help:"Describe the one or two types of clients you most want more of. Be as specific as you can:<ul><li>Age range and life stage (e.g. pre-retirees 55–65)</li><li>Profession or industry (e.g. physicians, business owners, tech employees)</li><li>Investable assets or income level</li><li>Location, if it matters</li></ul>",ph:"e.g. Married business owners, 50–65, planning a sale in the next 5 years, $1M+ investable…"},
+ {id:'pain',title:"What pain points bring clients to you?",help:"Why do people start working with you? Think about what was keeping them up at night before your first meeting: the worries, frustrations or problems they describe in their own words.",ph:"e.g. Worried they'll run out of money, overpaying in taxes, no plan for the business exit…"},
+ {id:'power',title:"What's your superpower?",help:"How do you solve those big pain points better than anyone else? This could be a process, a specialty, a credential, or the way you work with clients.",ph:"e.g. I build tax-efficient income plans that turn a lump sum into a paycheck for life…"},
+ {id:'exclude',optional:true,title:"Anyone we should exclude from targeting?",help:"Areas, industries or demographics you <b>don't</b> want us reaching out to. For example: states you aren't licensed in, a current employer's staff, or clients below a certain asset level.",ph:"e.g. Outside Texas and Florida, anyone under 40, employees of Acme Corp…"}
+];
+const STORE='advisorOnboardingDraft.v1';
+let A={name:'',firm:'',email:'',ideal:'',pain:'',power:'',exclude:''};
+let step=0,sent=false;
+try{Object.assign(A,JSON.parse(localStorage.getItem(STORE)||'{}'))}catch(e){}
+const $=s=>document.querySelector(s),stage=$('#stage');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(A))}catch(e){}};
+const total=Q.length+2; // welcome + questions + review
+const labels={ideal:'Ideal client(s)',pain:'Client pain points',power:'Your superpower',exclude:'Targeting exclusions'};
+
+function progress(){
+ const n=Math.min(step,Q.length+1);
+ $('#prog').style.width=(sent?100:n/(Q.length+1)*100)+'%';
+ $('#count').textContent=step>0&&step<=Q.length&&!sent?`Question ${step} of ${Q.length}`:'';
+}
+function render(focus=true){
+ progress();
+ let h='';
+ if(sent){
+  h=`<div class="step"><div class="num">Done</div><h1>Thank you${A.name?', '+esc(A.name.split(' ')[0]):''}.</h1>
+  <p class="help">Your answers are in. We'll review them before your onboarding call so we can hit the ground running.</p>
+  <div class="row"><button class="ghost" id="copy">Copy my answers</button><span class="hint" id="cmsg"></span></div></div>`;
+ }else if(step===0){
+  h=`<div class="step"><h1>Let's get you set up before your onboarding call</h1>
+  <p class="help">Five quick questions about who you serve and how you help them. Your answers shape your profile, messaging and targeting, so the more detail, the better. It takes about 10 minutes, and your progress is saved in this browser as you go.</p>
+  <div class="row"><button class="go" id="next">Start</button><span class="hint">press <kbd>Enter ↵</kbd></span></div></div>`;
+ }else if(step<=Q.length){
+  const q=Q[step-1];
+  let f;
+  if(q.type==='contact'){
+   f=[['name','Your full name','Jane Smith','name'],['firm','Firm name','Smith Wealth Partners','organization'],['email','Email','jane@smithwealth.com','email']]
+    .map(([k,l,p,ac])=>`<div class="field"><label class="sub" for="f-${k}">${l}</label><input id="f-${k}" data-k="${k}" type="${k==='email'?'email':'text'}" autocomplete="${ac}" placeholder="${p}" value="${esc(A[k])}"></div>`).join('');
+  }else{
+   f=`<textarea id="f-${q.id}" data-k="${q.id}" placeholder="${esc(q.ph)}" aria-label="${esc(q.title)}">${esc(A[q.id])}</textarea>`;
+  }
+  const last=step===Q.length;
+  h=`<div class="step"><div class="num">${step} →${q.optional?' <span class="hint">optional</span>':''}</div><h2>${q.title}</h2><div class="help">${q.help}</div>${f}
+  <div class="err" id="err"></div>
+  <div class="row"><button class="go" id="next">${last?'Review answers':'OK'}</button>${q.optional&&!A[q.id]?'<button class="ghost" id="skip">Skip</button>':''}
+  <span class="hint">${q.type==='contact'?'press <kbd>Enter ↵</kbd>':'<kbd>Ctrl</kbd> + <kbd>Enter ↵</kbd> to continue'}</span></div></div>`;
+ }else{
+  const rows=[['who','Contact',[A.name,A.firm,A.email].filter(Boolean).join(' · ')],...Q.slice(1).map(q=>[q.id,labels[q.id],A[q.id]])];
+  h=`<div class="step"><div class="num">Review</div><h2>Look good?</h2><p class="help">Check your answers, edit anything you like, then submit.</p>
+  <dl class="review">${rows.map(([id,l,v],i)=>`<div><dt>${l}</dt><button class="ghost" data-edit="${i+1}">Edit</button><dd class="${v?'':'empty'}">${v?esc(v):'No answer'}</dd></div>`).join('')}</dl>
+  <div class="err" id="err"></div>
+  <div class="row"><button class="go" id="submit">Submit</button><span class="hint" id="smsg"></span></div></div>`;
+ }
+ stage.innerHTML=h;
+ $('#up').disabled=step===0||sent;$('#down').disabled=step>Q.length||sent;
+ if(focus){const el=stage.querySelector('input,textarea')||stage.querySelector('.go');el&&el.focus({preventScroll:true})}
+}
+function valid(){
+ if(step<1||step>Q.length)return true;
+ const q=Q[step-1],e=$('#err');
+ if(q.type==='contact'){
+  if(!A.name.trim()){e.textContent='Please add your name.';$('#f-name').focus();return false}
+  if(A.email&&!/^\S+@\S+\.\S+$/.test(A.email)){e.textContent='That email doesn\'t look right.';$('#f-email').focus();return false}
+  return true;
+ }
+ if(!q.optional&&A[q.id].trim().length<3){e.textContent='Please add a few words here. It\'s the most useful part for us.';stage.querySelector('textarea').focus();return false}
+ return true;
+}
+const go=n=>{step=Math.max(0,Math.min(Q.length+1,n));render();window.scrollTo({top:0})};
+const next=()=>{if(valid())go(step+1)};
+
+function text(){
+ return `Advisor onboarding questionnaire\n\nName: ${A.name}\nFirm: ${A.firm}\nEmail: ${A.email}\n\n`+Q.slice(1).map(q=>`${labels[q.id]}:\n${A[q.id]||'(none)'}`).join('\n\n');
+}
+async function submit(){
+ const b=$('#submit'),m=$('#smsg');b.disabled=true;m.textContent='Submitting…';
+ const rec={...A,submittedAt:new Date().toISOString(),pageUrl:location.href};
+ try{
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+  const r=await fetch('/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec),signal:ctl.signal});
+  clearTimeout(t);
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(j.error||'failed');
+  sent=true;try{localStorage.removeItem(STORE)}catch(e){}
+  render();
+ }catch(e){
+  b.disabled=false;m.textContent='';
+  $('#err').innerHTML='We couldn\'t send your answers. Please try again, or tap <b>Copy answers</b> and email them to your onboarding contact.';
+  if(!$('#copy2')){const c=document.createElement('button');c.className='ghost';c.id='copy2';c.textContent='Copy answers';b.after(c)}
+ }
+}
+async function copy(msgId){
+ try{await navigator.clipboard.writeText(text());$(msgId)&&($(msgId).textContent='Copied.')}
+ catch(e){$(msgId)&&($(msgId).textContent='Copy was blocked. Select the text above instead.')}
+}
+
+stage.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){A[k]=e.target.value;save();const er=$('#err');er&&(er.textContent='')}});
+stage.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='next')next();
+ else if(t.id==='skip'){A.exclude='';save();go(step+1)}
+ else if(t.dataset.edit)go(+t.dataset.edit);
+ else if(t.id==='submit')submit();
+ else if(t.id==='copy')copy('#cmsg');
+ else if(t.id==='copy2')copy('#smsg');
+});
+stage.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||sent)return;
+ if(e.target.tagName==='TEXTAREA'){if(e.ctrlKey||e.metaKey){e.preventDefault();next()}return}
+ if(e.target.tagName==='INPUT'||(e.target===document.body)){e.preventDefault();next()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===document.body&&!sent&&step===0){e.preventDefault();next()}});
+$('#up').addEventListener('click',()=>go(step-1));
+$('#down').addEventListener('click',next);
+
+render(false);
+}
+</script>
+</body>
+</html>
