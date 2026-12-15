@@ -21,5 +21,11 @@ module.exports = {
       lobbyShort: "https://ro.am/lloyd-howarth/",
       lobbyLong: "https://ro.am/lloyd-howarth/",
     },
+    colin: {
+      repName: "Colin",
+      repFull: "Colin Davis",
+      lobbyShort: "https://ro.am/colin-davis/",
+      lobbyLong: "https://ro.am/colin-davis/",
+    },
   },
 };
