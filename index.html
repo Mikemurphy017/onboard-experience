@@ -3,40 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advisor onboarding questionnaire</title>
+<title>Client onboarding</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#121110;--ink:#f4f1ec;--mut:#9d968c;--line:#3b3631;--acc:#ff5a36;--accInk:#140b08;--glow:rgba(255,90,54,.16)}
+:root{color-scheme:dark;--bg:#121110;--ink:#f4f1ec;--mut:#9d968c;--line:#3b3631;--acc:#ff5a36;--accInk:#140b08;--glow:rgba(255,90,54,.16);--ok:#5fd39a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;
  background-image:radial-gradient(900px 600px at 105% -10%,var(--glow),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(255,255,255,.04),transparent 60%);background-attachment:fixed}
 .bar{position:fixed;inset:0 0 auto;height:3px;background:rgba(255,255,255,.08);z-index:5}
 .bar i{display:block;height:100%;width:0;background:var(--acc);box-shadow:0 0 14px var(--acc);transition:width .5s cubic-bezier(.2,.8,.2,1)}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px clamp(20px,5vw,56px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px clamp(20px,5vw,56px);flex-wrap:wrap}
 header b{font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px}
 header b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
-header span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.steps button{min-height:36px;padding:0 14px 0 8px;font-size:14px;font-weight:500;border-radius:99px;border:1px solid var(--line);color:var(--mut);display:flex;align-items:center;gap:8px;box-shadow:none}
+.steps button::after{content:none}
+.steps .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-size:12px;font-weight:700}
+.steps .on{color:var(--ink);border-color:var(--acc)}
+.steps .on .n{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.steps .done .n{background:var(--ok);border-color:var(--ok);color:#0c1a12}
+.steps .done{color:var(--ink)}
+.steps button:disabled{opacity:.55}
 main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px clamp(20px,5vw,56px) 96px}
 .card{width:100%;max-width:820px}
+.card.wide{max-width:1040px}
 .step{animation:in .55s cubic-bezier(.2,.8,.2,1) both}
 @keyframes in{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.step{animation:none}.bar i{transition:none}}
 .num{display:flex;align-items:center;gap:10px;color:var(--acc);font-weight:700;font-size:16px;margin-bottom:14px}
 .num .hint{color:var(--mut);font-weight:500;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px}
 h1,h2{font-weight:700;line-height:1.06;margin:0 0 16px;letter-spacing:-.025em}
-h1{font-size:clamp(38px,6.4vw,68px);margin-bottom:24px}
+h1{font-size:clamp(38px,6.4vw,64px);margin-bottom:24px}
 h2{font-size:clamp(28px,4.6vw,46px)}
-.help{color:var(--mut);margin:0 0 34px;max-width:60ch;font-size:clamp(17px,1.8vw,19px)}
+.help{color:var(--mut);margin:0 0 34px;max-width:62ch;font-size:clamp(17px,1.8vw,19px)}
 .help b{color:var(--ink)}
 .help ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 .help li{border:1px solid var(--line);border-radius:14px;padding:5px 14px;font-size:15px;color:var(--ink);background:rgba(255,255,255,.03)}
+.plan{list-style:none;padding:0;margin:0 0 34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.plan li{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(255,255,255,.025)}
+.plan b{display:block;font-size:18px;margin:6px 0 4px}
+.plan span{color:var(--mut);font-size:15px}
+.plan i{font-style:normal;color:var(--acc);font-weight:700;font-size:14px}
 label.sub{display:block;font-size:14px;font-weight:500;margin:0 0 4px;color:var(--mut)}
 input,textarea{width:100%;font:inherit;font-size:clamp(20px,2.6vw,26px);line-height:1.4;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--line);padding:10px 0 12px;outline:0;border-radius:0;transition:border-color .2s}
-textarea{min-height:56px;height:auto;resize:none;overflow:hidden;display:block}
+textarea{min-height:56px;resize:none;overflow:hidden;display:block}
 input::placeholder,textarea::placeholder{color:#5e5851}
 input:focus,textarea:focus{border-color:var(--acc)}
+input:focus-visible,textarea:focus-visible{outline:0}
 .field{margin-bottom:28px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:34px}
 button{font:inherit;font-weight:700;font-size:17px;min-height:50px;padding:0 26px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
@@ -45,147 +60,223 @@ button.go{background:var(--acc);border-color:var(--acc);color:var(--accInk);box-
 button.go:hover{background:#ff6d4d;transform:translateY(-1px)}
 button.go::after{content:" →"}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
-input:focus-visible,textarea:focus-visible{outline:0}
 button:disabled{opacity:.4;cursor:default;transform:none}
+a{color:var(--ink)}
 .hint{font-size:14px;color:var(--mut)}
 kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:rgba(255,255,255,.04)}
 .err{color:var(--acc);font-size:15px;min-height:1.4em;margin-top:12px}
 .review{margin:0 0 8px;display:grid;gap:10px}
 .review div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
 .review dt{font-weight:700;font-size:14px;color:var(--mut)}
-.review dd{margin:0;grid-column:1/-1;white-space:pre-wrap;color:var(--ink)}
-.review dd.empty{color:var(--mut);font-style:italic}
+.review dd{margin:0;grid-column:1/-1;white-space:pre-wrap}
 .review button{min-height:34px;padding:0 14px;font-size:14px}
+.video{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b0a09;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.video video,.video iframe,.video #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(600px 300px at 50% 40%,rgba(255,90,54,.18),transparent 70%)}
+.ph p{margin:12px 0 0;color:var(--mut);font-size:15px}
+.play{width:84px;height:84px;border-radius:50%;padding:0;background:var(--acc);border-color:var(--acc);color:var(--accInk);font-size:30px;box-shadow:0 10px 40px -6px var(--acc)}
+.vbar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}
+.vbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s linear}
+.vmeta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:14px;color:var(--mut)}
+.lock{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.okmsg{color:var(--ok);font-weight:700}
+.cal{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;height:min(760px,78vh)}
+.cal iframe{width:100%;height:100%;border:0;display:block}
+.when{display:flex;flex-wrap:wrap;gap:10px;margin:-14px 0 22px}
+.when span{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px;background:rgba(255,255,255,.03)}
+.when b{color:var(--acc)}
 .nav{position:fixed;right:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);display:flex;gap:2px;border:1px solid var(--line);border-radius:99px;padding:3px;background:rgba(18,17,16,.8);backdrop-filter:blur(8px)}
-.nav button{min-height:42px;width:46px;padding:0;font-size:18px;border:0;border-radius:99px}
-@media(max-width:600px){.help ul{gap:6px}.help li{font-size:14px}.row .hint{display:none}}
+.nav button{min-height:42px;width:46px;padding:0;font-size:18px;border:0;border-radius:99px;box-shadow:none}
+.nav button::after{content:none}
+.nav[hidden]{display:none}
+@media(max-width:700px){.steps .t{display:none}.steps button{padding:0 8px}.row .hint{display:none}.help li{font-size:14px}}
 </style>
 </head>
 <body>
 <div class="bar" aria-hidden="true"><i id="prog"></i></div>
-<header><b>Client onboarding</b><span id="count"></span></header>
-<main><div class="card"><div id="stage" aria-live="polite"><h1>Before your onboarding call</h1><p class="help">Loading…</p></div></div></main>
-<div class="nav"><button id="up" aria-label="Previous question">↑</button><button id="down" aria-label="Next question">↓</button></div>
+<header><b id="brand">Client onboarding</b><ol class="steps" id="steps" aria-label="Onboarding steps"></ol></header>
+<main><div class="card" id="card"><div id="stage" aria-live="polite"><h1>Welcome</h1><p class="help">Loading…</p></div></div></main>
+<!--FUNNEL_CONFIG-->
+<div class="nav" id="nav"><button id="up" aria-label="Previous question">↑</button><button id="down" aria-label="Next question">↓</button></div>
 <script>
 {
+// Per-rep settings, filled in by the server (see funnels.js).
+const C=JSON.parse(document.getElementById('cfg')?.textContent||'{}');
+const REP=C.repName||'your Client Success Manager';
+
 const Q=[
  {id:'who',type:'contact',title:"First, who are we working with?",help:"So we can match your answers to your account."},
- {id:'ideal',title:"Who is your ideal client?",help:"Describe the one or two types of clients you most want more of. Be as specific as you can:<ul><li>Age range and life stage (e.g. pre-retirees 55–65)</li><li>Profession or industry (e.g. physicians, business owners, tech employees)</li><li>Investable assets or income level</li><li>Location, if it matters</li></ul>",ph:"e.g. Married business owners, 50–65, planning a sale in the next 5 years, $1M+ investable…"},
- {id:'pain',title:"What pain points bring clients to you?",help:"Why do people start working with you? Think about what was keeping them up at night before your first meeting: the worries, frustrations or problems they describe in their own words.",ph:"e.g. Worried they'll run out of money, overpaying in taxes, no plan for the business exit…"},
- {id:'power',title:"What's your superpower?",help:"How do you solve those big pain points better than anyone else? This could be a process, a specialty, a credential, or the way you work with clients.",ph:"e.g. I build tax-efficient income plans that turn a lump sum into a paycheck for life…"},
- {id:'exclude',optional:true,title:"Anyone we should exclude from targeting?",help:"Areas, industries or demographics you <b>don't</b> want us reaching out to. For example: states you aren't licensed in, a current employer's staff, or clients below a certain asset level.",ph:"e.g. Outside Texas and Florida, anyone under 40, employees of Acme Corp…"}
+ {id:'ideal',title:"Who is your ideal client?",help:"Describe the one or two types of clients you most want more of. Be as specific as you can:<ul><li>Age range and life stage</li><li>Profession or industry</li><li>Investable assets or income level</li><li>Location, if it matters</li></ul>",ph:"e.g. Married business owners, 50–65, planning a sale in the next 5 years, $1M+ investable…"},
+ {id:'pain',title:"What are their biggest pain points?",help:"What keeps them up at night before they meet you? Use the words they use: the worries, frustrations and problems they describe.",ph:"e.g. Worried they'll run out of money, overpaying in taxes, no plan for the business exit…"},
+ {id:'solve',title:"What specific problems do you help them solve?",help:"Name the concrete problems you fix for them, and the result they get.",ph:"e.g. I turn a lump sum into a reliable retirement paycheck and cut their lifetime tax bill…"},
+ {id:'services',title:"What services or strategies do you provide to help them get there?",help:"List the services, planning approaches or strategies you use to deliver those outcomes.",ph:"e.g. Retirement income planning, Roth conversions, exit planning, estate coordination…"}
 ];
-const STORE='advisorOnboardingDraft.v1';
-let A={name:'',firm:'',email:'',ideal:'',pain:'',power:'',exclude:''};
-let step=0,sent=false;
-try{Object.assign(A,JSON.parse(localStorage.getItem(STORE)||'{}'))}catch(e){}
+const labels={ideal:'Ideal client',pain:'Biggest pain points',solve:'Problems you solve',services:'Services & strategies'};
+const KEY='onboardingFunnel.'+(C.rep||'default')+'.v2';
+const blank={stage:'welcome',q:0,A:{name:'',firm:'',email:'',ideal:'',pain:'',solve:'',services:''},id:'',submitted:false,watched:false,watchedTo:0,calOpened:false};
+let S=structuredClone(blank);
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved)S={...S,...saved,A:{...S.A,...saved.A}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),stage=$('#stage');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(A))}catch(e){}};
-const total=Q.length+2; // welcome + questions + review
-const labels={ideal:'Ideal client(s)',pain:'Client pain points',power:'Your superpower',exclude:'Targeting exclusions'};
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+if(C.brand)$('#brand').textContent=C.brand;
 
-function progress(){
- const n=Math.min(step,Q.length+1);
- $('#prog').style.width=(sent?100:n/(Q.length+1)*100)+'%';
- $('#count').textContent=step>0&&step<=Q.length&&!sent?`Question ${step} of ${Q.length}`:'';
+// ---- Scheduling window: earliest bookable day = 3 business days out (US Eastern) ----
+const TZ='America/New_York';
+function etParts(d){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(d).map(x=>[x.type,x.value]));return{y:+p.year,m:+p.month,d:+p.day,wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)}}
+function earliest(){const t=etParts(new Date());const d=new Date(Date.UTC(t.y,t.m-1,t.d,12));let n=0;while(n<(C.businessDays||3)){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w>0&&w<6)n++}return d}
+function lobbyUrl(){const wd=etParts(new Date()).wd;return ([0,1,2].includes(wd)?C.lobbyShort:C.lobbyLong)||C.lobbyShort||C.lobbyLong||''}
+const fmtDay=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+
+// ---- Server calls ----
+async function post(path,body){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+ try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'failed');return j}
+ finally{clearTimeout(t)}
 }
+const track=ev=>{if(S.id)post('/event',{id:S.id,rep:C.rep,event:ev}).catch(()=>{})};
+
+// ---- Header steps ----
+function steps(){
+ const st=[['form','Questionnaire',true],['video','Watch video',S.submitted],['book','Schedule call',S.submitted&&S.watched]];
+ const cur=S.stage==='welcome'?'':S.stage;
+ const done={form:S.submitted,video:S.watched,book:S.calOpened&&false};
+ $('#steps').innerHTML=st.map(([k,t,open],i)=>`<li><button data-go="${k}" class="${cur===k?'on':''} ${done[k]?'done':''}" ${open&&!(k==='form'&&S.submitted)?'':'disabled'} aria-current="${cur===k?'step':'false'}"><span class="n">${done[k]?'✓':i+1}</span><span class="t">${t}</span></button></li>`).join('');
+ const pct=S.stage==='welcome'?0:S.stage==='form'?(S.q/(Q.length+1))*33:S.stage==='video'?(S.watched?66:33+Math.min(33,(S.watchedTo||0)*33)):100;
+ $('#prog').style.width=pct+'%';
+ $('#nav').hidden=S.stage!=='form';
+ $('#card').classList.toggle('wide',S.stage==='book');
+}
+
+// ---- Screens ----
 function render(focus=true){
- progress();
- let h='';
- if(sent){
-  h=`<div class="step"><div class="num">Done</div><h1>Thank you${A.name?', '+esc(A.name.split(' ')[0]):''}.</h1>
-  <p class="help">Your answers are in. We'll review them before your onboarding call so we can hit the ground running.</p>
-  <div class="row"><button class="ghost" id="copy">Copy my answers</button><span class="hint" id="cmsg"></span></div></div>`;
- }else if(step===0){
-  h=`<div class="step"><h1>Let's get you set up before your onboarding call</h1>
-  <p class="help">Five quick questions about who you serve and how you help them. Your answers shape your profile, messaging and targeting, so the more detail, the better. It takes about 10 minutes, and your progress is saved in this browser as you go.</p>
-  <div class="row"><button class="go" id="next">Start</button><span class="hint">press <kbd>Enter ↵</kbd></span></div></div>`;
- }else if(step<=Q.length){
-  const q=Q[step-1];
-  let f;
-  if(q.type==='contact'){
-   f=[['name','Your full name','Jane Smith','name'],['firm','Firm name','Smith Wealth Partners','organization'],['email','Email','jane@smithwealth.com','email']]
-    .map(([k,l,p,ac])=>`<div class="field"><label class="sub" for="f-${k}">${l}</label><input id="f-${k}" data-k="${k}" type="${k==='email'?'email':'text'}" autocomplete="${ac}" placeholder="${p}" value="${esc(A[k])}"></div>`).join('');
-  }else{
-   f=`<textarea id="f-${q.id}" data-k="${q.id}" placeholder="${esc(q.ph)}" aria-label="${esc(q.title)}">${esc(A[q.id])}</textarea>`;
-  }
-  const last=step===Q.length;
-  h=`<div class="step"><div class="num">${step} →${q.optional?' <span class="hint">optional</span>':''}</div><h2>${q.title}</h2><div class="help">${q.help}</div>${f}
-  <div class="err" id="err"></div>
-  <div class="row"><button class="go" id="next">${last?'Review answers':'OK'}</button>${q.optional&&!A[q.id]?'<button class="ghost" id="skip">Skip</button>':''}
-  <span class="hint">${q.type==='contact'?'press <kbd>Enter ↵</kbd>':'<kbd>Ctrl</kbd> + <kbd>Enter ↵</kbd> to continue'}</span></div></div>`;
- }else{
-  const rows=[['who','Contact',[A.name,A.firm,A.email].filter(Boolean).join(' · ')],...Q.slice(1).map(q=>[q.id,labels[q.id],A[q.id]])];
-  h=`<div class="step"><div class="num">Review</div><h2>Look good?</h2><p class="help">Check your answers, edit anything you like, then submit.</p>
-  <dl class="review">${rows.map(([id,l,v],i)=>`<div><dt>${l}</dt><button class="ghost" data-edit="${i+1}">Edit</button><dd class="${v?'':'empty'}">${v?esc(v):'No answer'}</dd></div>`).join('')}</dl>
-  <div class="err" id="err"></div>
-  <div class="row"><button class="go" id="submit">Submit</button><span class="hint" id="smsg"></span></div></div>`;
- }
- stage.innerHTML=h;
+ if(S.stage==='video'&&!S.submitted)S.stage='form';
+ if(S.stage==='book'&&!S.watched)S.stage=S.submitted?'video':'form';
+ steps();
+ const f={welcome:welcome,form:form,video:video,book:book}[S.stage]||welcome;
+ stage.innerHTML=f();
  stage.querySelectorAll('textarea').forEach(grow);
- $('#up').disabled=step===0||sent;$('#down').disabled=step>Q.length||sent;
+ if(S.stage==='video')setupVideo();
  if(focus){const el=stage.querySelector('input,textarea')||stage.querySelector('.go');el&&el.focus({preventScroll:true})}
 }
-function valid(){
- if(step<1||step>Q.length)return true;
- const q=Q[step-1],e=$('#err');
+function welcome(){
+ return `<div class="step"><h1>Welcome aboard. Let's get you set up.</h1>
+ <p class="help">Three quick steps before your onboarding call with ${esc(REP)}. Your answers shape your profile, messaging and targeting, so the more detail, the better.</p>
+ <ol class="plan"><li><i>Step 1 · 5 min</i><b>Onboarding questionnaire</b><span>Four questions about who you serve and how you help them.</span></li>
+ <li><i>Step 2 · 90 sec</i><b>Watch the onboarding video</b><span>How it works, the warm-up phase and what happens next.</span></li>
+ <li><i>Step 3 · 1 min</i><b>Schedule your call</b><span>Pick a time to review your personalized materials.</span></li></ol>
+ <div class="row"><button class="go" id="start">${S.submitted?'Continue':'Start'}</button><span class="hint">press <kbd>Enter ↵</kbd></span></div></div>`;
+}
+function form(){
+ if(S.q>Q.length)S.q=Q.length;
+ if(S.q===Q.length)return review();
+ const q=Q[S.q],A=S.A;let f;
  if(q.type==='contact'){
-  if(!A.name.trim()){e.textContent='Please add your name.';$('#f-name').focus();return false}
-  if(A.email&&!/^\S+@\S+\.\S+$/.test(A.email)){e.textContent='That email doesn\'t look right.';$('#f-email').focus();return false}
+  f=[['name','Your full name','Jane Smith','name'],['firm','Firm name','Smith Wealth Partners','organization'],['email','Email','jane@smithwealth.com','email']]
+   .map(([k,l,p,ac])=>`<div class="field"><label class="sub" for="f-${k}">${l}</label><input id="f-${k}" data-k="${k}" type="${k==='email'?'email':'text'}" autocomplete="${ac}" placeholder="${p}" value="${esc(A[k])}"></div>`).join('');
+ }else f=`<textarea id="f-${q.id}" data-k="${q.id}" placeholder="${esc(q.ph)}" aria-label="${esc(q.title)}">${esc(A[q.id])}</textarea>`;
+ const n=S.q;
+ return `<div class="step"><div class="num">${n?`Question ${n} of ${Q.length-1}`:'About you'}</div><h2>${q.title}</h2><div class="help">${q.help}</div>${f}
+ <div class="err" id="err"></div>
+ <div class="row"><button class="go" id="next">${n===Q.length-1?'Review answers':'OK'}</button>
+ <span class="hint">${q.type==='contact'?'press <kbd>Enter ↵</kbd>':'<kbd>Ctrl</kbd> + <kbd>Enter ↵</kbd> to continue'}</span></div></div>`;
+}
+function review(){
+ const A=S.A,rows=[['Contact',[A.name,A.firm,A.email].filter(Boolean).join(' · ')],...Q.slice(1).map(q=>[labels[q.id],A[q.id]])];
+ return `<div class="step"><div class="num">Review</div><h2>Look good?</h2><p class="help">Check your answers, edit anything you like, then submit. Next up is a short video.</p>
+ <dl class="review">${rows.map(([l,v],i)=>`<div><dt>${l}</dt><button data-edit="${i}">Edit</button><dd>${esc(v)}</dd></div>`).join('')}</dl>
+ <div class="err" id="err"></div>
+ <div class="row"><button class="go" id="submit">Submit answers</button><span class="hint" id="smsg"></span></div></div>`;
+}
+function video(){
+ const pct=Math.round((S.watchedTo||0)*100);
+ return `<div class="step"><div class="num">Step 2 of 3</div><h2>Watch your onboarding video</h2>
+ <p class="help">About 90 seconds on how the service works, the warm-up phase, what happens next and what we'll need from you. Your calendar unlocks when the video ends, and you can come back to it any time.</p>
+ <div class="video" id="vbox">${C.videoUrl?'':`<div class="ph"><div><button class="play" id="phplay" aria-label="Play video">▶</button><p>Onboarding video coming soon. This placeholder plays for ${C.placeholderSeconds||20} seconds.</p></div></div>`}</div>
+ <div class="vbar" aria-hidden="true"><i id="vprog" style="width:${S.watched?100:pct}%"></i></div>
+ <div class="vmeta"><span id="vstat">${S.watched?'Watched':'Not watched yet'}</span><span>${S.watched?'':'Calendar locked until the end'}</span></div>
+ <div class="row lock">${S.watched?`<span class="okmsg">✓ Video complete</span><button class="go" id="tobook">Schedule your call</button>`:`<button class="go" id="tobook" disabled>Schedule your call</button><span class="hint">Finish the video to unlock</span>`}</div></div>`;
+}
+function book(){
+ const url=lobbyUrl();
+ return `<div class="step"><div class="num">Step 3 of 3</div><h2>Schedule your onboarding call</h2>
+ <p class="help">We'll be preparing your personalized onboarding materials over the next 3–4 days. Please select a convenient time below to review everything with your dedicated Client Success Manager.</p>
+ <div class="when"><span>Your Client Success Manager: <b>${esc(C.repFull||REP)}</b></span><span>Earliest available: <b>${fmtDay(earliest())}</b></span></div>
+ ${url?`<div class="cal"><iframe src="${esc(url)}" title="Book your onboarding call with ${esc(REP)}" loading="lazy" allow="fullscreen"></iframe></div>
+ <div class="row"><a href="${esc(url)}" target="_blank" rel="noopener" class="hint">Calendar not loading? Open it in a new tab ↗</a><button id="rewatch">Rewatch the video</button></div>`:'<p class="err">The calendar link isn\'t set up yet.</p>'}</div>`;
+}
+
+// ---- Video: placeholder, MP4 or YouTube. Completion unlocks scheduling. ----
+let phTimer=null;
+function progress(f){S.watchedTo=Math.max(S.watchedTo||0,Math.min(1,f));const v=$('#vprog');v&&(v.style.width=Math.round((S.watched?1:S.watchedTo)*100)+'%');save();steps()}
+function finished(){if(S.watched)return;S.watched=true;S.watchedTo=1;save();track('video');render(false)}
+function setupVideo(){
+ clearInterval(phTimer);
+ const box=$('#vbox'),u=C.videoUrl||'';
+ if(!u){$('#phplay')?.addEventListener('click',e=>{const secs=C.placeholderSeconds||20,start=Date.now()-(S.watched?0:(S.watchedTo||0)*secs*1000);e.currentTarget.disabled=true;$('#vstat').textContent='Playing…';
+   phTimer=setInterval(()=>{const f=(Date.now()-start)/(secs*1000);if(!document.body.contains(box))return clearInterval(phTimer);progress(f);if(f>=1){clearInterval(phTimer);finished()}},250)});return}
+ const yt=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+ if(yt){box.innerHTML='<div id="yt"></div>';const go=()=>{const p=new YT.Player('yt',{videoId:yt[1],playerVars:{rel:0,modestbranding:1,playsinline:1},events:{onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)finished()}}});
+   const t=setInterval(()=>{if(!document.body.contains(box))return clearInterval(t);try{const d=p.getDuration(),c=p.getCurrentTime();if(d)progress(c/d)}catch(e){}},500)};
+  if(window.YT&&YT.Player)go();else{window.onYouTubeIframeAPIReady=go;if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}}return}
+ // MP4 / self-hosted: no skipping ahead past what's been watched.
+ box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(u)}"></video>`;
+ const v=box.querySelector('video');let max=0;
+ v.addEventListener('loadedmetadata',()=>{max=(S.watchedTo||0)*v.duration});
+ v.addEventListener('timeupdate',()=>{if(!v.seeking&&v.currentTime>max&&v.currentTime-max<2)max=v.currentTime;if(v.duration)progress(max/v.duration)});
+ v.addEventListener('seeking',()=>{if(!S.watched&&v.currentTime>max+1)v.currentTime=max});
+ v.addEventListener('ended',()=>{if(S.watched||max>=v.duration-2)finished()});
+}
+
+// ---- Questionnaire logic ----
+function valid(){
+ const q=Q[S.q],e=$('#err');if(!q)return true;
+ if(q.type==='contact'){
+  if(!S.A.name.trim()){e.textContent='Please add your name.';$('#f-name').focus();return false}
+  if(!/^\S+@\S+\.\S+$/.test(S.A.email)){e.textContent='Please add a valid email so we can reach you.';$('#f-email').focus();return false}
   return true;
  }
- if(!q.optional&&A[q.id].trim().length<3){e.textContent='Please add a few words here. It\'s the most useful part for us.';stage.querySelector('textarea').focus();return false}
+ if(S.A[q.id].trim().length<3){e.textContent='Please add a few words here. It\'s the most useful part for us.';stage.querySelector('textarea').focus();return false}
  return true;
 }
-const go=n=>{step=Math.max(0,Math.min(Q.length+1,n));render();window.scrollTo({top:0})};
-const next=()=>{if(valid())go(step+1)};
-
-function text(){
- return `Advisor onboarding questionnaire\n\nName: ${A.name}\nFirm: ${A.firm}\nEmail: ${A.email}\n\n`+Q.slice(1).map(q=>`${labels[q.id]}:\n${A[q.id]||'(none)'}`).join('\n\n');
-}
+const goQ=n=>{S.stage='form';S.q=Math.max(0,Math.min(Q.length,n));save();render();window.scrollTo({top:0})};
+const next=()=>{if(valid())goQ(S.q+1)};
 async function submit(){
  const b=$('#submit'),m=$('#smsg');b.disabled=true;m.textContent='Submitting…';
- const rec={...A,submittedAt:new Date().toISOString(),pageUrl:location.href};
+ if(!S.id)S.id=uid();
  try{
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
-  const r=await fetch('/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec),signal:ctl.signal});
-  clearTimeout(t);
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.ok)throw new Error(j.error||'failed');
-  sent=true;try{localStorage.removeItem(STORE)}catch(e){}
-  render();
+  await post('/submit',{...S.A,id:S.id,rep:C.rep,submittedAt:new Date().toISOString(),pageUrl:location.href});
+  S.submitted=true;S.stage='video';save();render();window.scrollTo({top:0});
  }catch(e){
   b.disabled=false;m.textContent='';
-  $('#err').innerHTML='We couldn\'t send your answers. Please try again, or tap <b>Copy answers</b> and email them to your onboarding contact.';
-  if(!$('#copy2')){const c=document.createElement('button');c.className='ghost';c.id='copy2';c.textContent='Copy answers';b.after(c)}
+  $('#err').innerHTML='We couldn\'t send your answers. Please try again in a moment. If it keeps happening, tap <b>Copy answers</b> and email them to your onboarding contact.';
+  if(!$('#copy')){const c=document.createElement('button');c.id='copy';c.textContent='Copy answers';b.after(c)}
  }
 }
-async function copy(msgId){
- try{await navigator.clipboard.writeText(text());$(msgId)&&($(msgId).textContent='Copied.')}
- catch(e){$(msgId)&&($(msgId).textContent='Copy was blocked. Select the text above instead.')}
-}
-
+const text=()=>`Onboarding questionnaire\n\nName: ${S.A.name}\nFirm: ${S.A.firm}\nEmail: ${S.A.email}\n\n`+Q.slice(1).map(q=>`${labels[q.id]}:\n${S.A[q.id]}`).join('\n\n');
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
-stage.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);const k=e.target.dataset.k;if(k){A[k]=e.target.value;save();const er=$('#err');er&&(er.textContent='')}});
-stage.addEventListener('click',e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.id==='next')next();
- else if(t.id==='skip'){A.exclude='';save();go(step+1)}
- else if(t.dataset.edit)go(+t.dataset.edit);
- else if(t.id==='submit')submit();
- else if(t.id==='copy')copy('#cmsg');
- else if(t.id==='copy2')copy('#smsg');
-});
-stage.addEventListener('keydown',e=>{
- if(e.key!=='Enter'||sent)return;
- if(e.target.tagName==='TEXTAREA'){if(e.ctrlKey||e.metaKey){e.preventDefault();next()}return}
- if(e.target.tagName==='INPUT'||(e.target===document.body)){e.preventDefault();next()}
-});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===document.body&&!sent&&step===0){e.preventDefault();next()}});
-$('#up').addEventListener('click',()=>go(step-1));
-$('#down').addEventListener('click',next);
 
+stage.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);const k=e.target.dataset.k;if(k){S.A[k]=e.target.value;save();const er=$('#err');er&&(er.textContent='')}});
+stage.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='start'){S.stage=S.submitted?(S.watched?'book':'video'):'form';save();render()}
+ else if(t.id==='next')next();
+ else if(t.dataset.edit)goQ(+t.dataset.edit);
+ else if(t.id==='submit')submit();
+ else if(t.id==='copy'){try{await navigator.clipboard.writeText(text());$('#smsg').textContent='Copied.'}catch(x){$('#smsg').textContent='Copy was blocked.'}}
+ else if(t.id==='tobook'&&S.watched){S.stage='book';if(!S.calOpened){S.calOpened=true;track('calendar')}save();render();window.scrollTo({top:0})}
+ else if(t.id==='rewatch'){S.stage='video';save();render();window.scrollTo({top:0})}
+});
+$('#steps').addEventListener('click',e=>{const t=e.target.closest('button[data-go]');if(!t||t.disabled)return;S.stage=t.dataset.go;if(S.stage==='book'&&!S.calOpened){S.calOpened=true;track('calendar')}save();render();window.scrollTo({top:0})});
+stage.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||S.stage!=='form'||S.q>=Q.length)return;
+ if(e.target.tagName==='TEXTAREA'){if(e.ctrlKey||e.metaKey){e.preventDefault();next()}return}
+ if(e.target.tagName==='INPUT'){e.preventDefault();next()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===document.body&&S.stage==='welcome'){e.preventDefault();$('#start')?.click()}});
+$('#up').addEventListener('click',()=>goQ(S.q-1));
+$('#down').addEventListener('click',next);
 render(false);
 }
 </script>

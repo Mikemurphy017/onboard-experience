@@ -1,20 +1,26 @@
 /**
- * Advisor onboarding questionnaire -> Google Sheet
- * Setup: open the Sheet > Extensions > Apps Script > paste this file > Save >
- * Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone) >
- * copy the /exec URL into the Railway variable SHEET_WEBHOOK_URL.
+ * Onboarding funnel -> Google Sheet (v2)
+ * One row per client: questionnaire answers, then the time they finished the video and
+ * the time they reached the scheduling calendar.
+ *
+ * Setup / update: open the Sheet > Extensions > Apps Script > replace everything with this
+ * file > Save > Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
+ * Editing the existing deployment keeps the same /exec URL.
  */
-var SCRIPT_VERSION = '1.0';
-var TAB = 'Onboarding Responses';
+var SCRIPT_VERSION = '2.0';
+var TAB = 'Onboarding Funnel';
 var COLS = [
-  ['submittedAt', 'Submitted'], ['name', 'Name'], ['firm', 'Firm'], ['email', 'Email'],
-  ['ideal', 'Ideal client(s)'], ['pain', 'Client pain points'], ['power', 'Superpower'],
-  ['exclude', 'Targeting exclusions'], ['pageUrl', 'Page URL']
+  ['submittedAt', 'Submitted'], ['rep', 'Client Success Manager'], ['name', 'Name'], ['firm', 'Firm'],
+  ['email', 'Email'], ['ideal', 'Ideal client'], ['pain', 'Biggest pain points'],
+  ['solve', 'Problems they solve'], ['services', 'Services & strategies'],
+  ['videoCompletedAt', 'Video completed'], ['calendarOpenedAt', 'Calendar opened'],
+  ['pageUrl', 'Funnel URL'], ['id', 'Submission ID']
 ];
+var UPDATABLE = ['videoCompletedAt', 'calendarOpenedAt'];
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(TAB) || ss.insertSheet(TAB);
+  var sh = ss.getSheetByName(TAB) || ss.insertSheet(TAB, 0);
   if (sh.getLastRow() === 0) {
     sh.appendRow(COLS.map(function (c) { return c[1]; }));
     sh.getRange(1, 1, 1, COLS.length).setFontWeight('bold');
@@ -28,6 +34,11 @@ function clean_(v) {
   return /^[=+\-@]/.test(v) ? "'" + v : v; // stop values being read as formulas
 }
 
+function col_(key) {
+  for (var i = 0; i < COLS.length; i++) if (COLS[i][0] === key) return i + 1;
+  return 0;
+}
+
 function doGet() {
   return ContentService.createTextOutput('OK: onboarding webhook v' + SCRIPT_VERSION +
     ' connected to sheet "' + SpreadsheetApp.getActiveSpreadsheet().getName() + '"');
@@ -38,7 +49,24 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var p = (e && e.parameter) || {};
-    sheet_().appendRow(COLS.map(function (c) { return clean_(p[c[0]]); }));
+    var sh = sheet_();
+    if (p.action === 'update') {
+      var idCol = col_('id'), last = sh.getLastRow();
+      if (last < 2) return ContentService.createTextOutput('OK: no rows');
+      var ids = sh.getRange(2, idCol, last - 1, 1).getValues();
+      for (var r = ids.length - 1; r >= 0; r--) {
+        if (String(ids[r][0]) === String(p.id)) {
+          UPDATABLE.forEach(function (k) {
+            if (!p[k]) return;
+            var cell = sh.getRange(r + 2, col_(k));
+            if (!cell.getValue()) cell.setValue(clean_(p[k]));
+          });
+          return ContentService.createTextOutput('OK');
+        }
+      }
+      return ContentService.createTextOutput('OK: id not found');
+    }
+    sh.appendRow(COLS.map(function (c) { return clean_(p[c[0]]); }));
     return ContentService.createTextOutput('OK');
   } catch (err) {
     return ContentService.createTextOutput('ERROR: ' + err);
