@@ -85,6 +85,22 @@ kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;p
 .when{display:flex;flex-wrap:wrap;gap:10px;margin:-14px 0 22px}
 .when span{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px;background:rgba(255,255,255,.03)}
 .when b{color:var(--acc)}
+.picker{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);background:rgba(255,255,255,.025)}
+.picker h3{margin:0 0 12px;font-size:15px;color:var(--mut);font-weight:500}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity}
+.days button,.times button{box-shadow:none}
+.days button::after,.times button::after{content:none}
+.day{flex:none;min-width:92px;min-height:0;padding:10px 14px;border-radius:14px;display:grid;gap:2px;text-align:left;scroll-snap-align:start;font-weight:500}
+.day span{font-size:13px;color:var(--mut)}
+.day b{font-size:17px}
+.day.on{border-color:var(--acc);background:rgba(255,90,54,.12)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:18px}
+.time{min-height:48px;padding:0 10px;border-radius:12px;font-size:16px}
+.time.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.confirm{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.confirm .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}
+.confirm input{font-size:20px}
+.booked{font-size:clamp(22px,3vw,30px);font-weight:700;margin:0 0 10px}
 .nav{position:fixed;right:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);display:flex;gap:2px;border:1px solid var(--line);border-radius:99px;padding:3px;background:rgba(18,17,16,.8);backdrop-filter:blur(8px)}
 .nav button{min-height:42px;width:46px;padding:0;font-size:18px;border:0;border-radius:99px;box-shadow:none}
 .nav button::after{content:none}
@@ -113,7 +129,7 @@ const Q=[
 ];
 const labels={ideal:'Ideal client',pain:'Biggest pain points',solve:'Problems you solve',services:'Services & strategies'};
 const KEY='onboardingFunnel.'+(C.rep||'default')+'.v2';
-const blank={stage:'welcome',q:0,A:{name:'',firm:'',email:'',ideal:'',pain:'',solve:'',services:''},id:'',submitted:false,watched:false,watchedTo:0,calOpened:false};
+const blank={stage:'welcome',q:0,A:{name:'',firm:'',email:'',ideal:'',pain:'',solve:'',services:''},id:'',submitted:false,watched:false,watchedTo:0,calOpened:false,booked:null};
 let S=structuredClone(blank);
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved)S={...S,...saved,A:{...S.A,...saved.A}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -141,9 +157,9 @@ const track=ev=>{if(S.id)post('/event',{id:S.id,rep:C.rep,event:ev}).catch(()=>{
 function steps(){
  const st=[['form','Questionnaire',true],['video','Watch video',S.submitted],['book','Schedule call',S.submitted&&S.watched]];
  const cur=S.stage==='welcome'?'':S.stage;
- const done={form:S.submitted,video:S.watched,book:S.calOpened&&false};
+ const done={form:S.submitted,video:S.watched,book:!!S.booked};
  $('#steps').innerHTML=st.map(([k,t,open],i)=>`<li><button data-go="${k}" class="${cur===k?'on':''} ${done[k]?'done':''}" ${open&&!(k==='form'&&S.submitted)?'':'disabled'} aria-current="${cur===k?'step':'false'}"><span class="n">${done[k]?'✓':i+1}</span><span class="t">${t}</span></button></li>`).join('');
- const pct=S.stage==='welcome'?0:S.stage==='form'?(S.q/(Q.length+1))*33:S.stage==='video'?(S.watched?66:33+Math.min(33,(S.watchedTo||0)*33)):100;
+ const pct=S.stage==='welcome'?0:S.stage==='form'?(S.q/(Q.length+1))*33:S.stage==='video'?(S.watched?66:33+Math.min(33,(S.watchedTo||0)*33)):(S.booked?100:80);
  $('#prog').style.width=pct+'%';
  $('#nav').hidden=S.stage!=='form';
  $('#card').classList.toggle('wide',S.stage==='book');
@@ -158,6 +174,7 @@ function render(focus=true){
  stage.innerHTML=f();
  stage.querySelectorAll('textarea').forEach(grow);
  if(S.stage==='video')setupVideo();
+ if(S.stage==='book'&&!S.booked)loadSlots();
  if(focus){const el=stage.querySelector('input,textarea')||stage.querySelector('.go');el&&el.focus({preventScroll:true})}
 }
 function welcome(){
@@ -198,13 +215,72 @@ function video(){
  <div class="vmeta"><span id="vstat">${S.watched?'Watched':'Not watched yet'}</span><span>${S.watched?'':'Calendar locked until the end'}</span></div>
  <div class="row lock">${S.watched?`<span class="okmsg">✓ Video complete</span><button class="go" id="tobook">Schedule your call</button>`:`<button class="go" id="tobook" disabled>Schedule your call</button><span class="hint">Finish the video to unlock</span>`}</div></div>`;
 }
+const localTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return 'America/New_York'}})();
+const tzLabel=()=>{try{return new Intl.DateTimeFormat('en-US',{timeZoneName:'long'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName').value}catch(e){return localTZ}};
+const fmtSlot=t=>new Date(t*1000).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const intro=()=>`<div class="num">Step 3 of 3</div><h2>Schedule your onboarding call</h2>
+ <p class="help">We'll be preparing your personalized onboarding materials over the next 3–4 days. Please select a convenient time below to review everything with your dedicated Client Success Manager.</p>`;
 function book(){
+ if(S.booked)return `<div class="step"><div class="num">Step 3 of 3 · Done</div><h2>You're all set.</h2>
+  <p class="booked">${esc(fmtSlot(S.booked.start))}</p>
+  <p class="help">Your onboarding call with <b>${esc(C.repFull||REP)}</b> is booked. A calendar invite with the meeting link is on its way to <b>${esc(S.booked.email)}</b>. We'll use the time between now and then to prepare your personalized onboarding materials.</p>
+  <p class="help">Need a different time? Use the reschedule link in your calendar invite.</p>
+  <div class="row"><button id="rewatch">Rewatch the video</button></div></div>`;
+ return `<div class="step">${intro()}
+ <div class="when"><span>Your Client Success Manager: <b>${esc(C.repFull||REP)}</b></span><span>Times shown in <b>${esc(tzLabel())}</b></span></div>
+ <div id="picker" class="picker"><p class="hint">Loading available times…</p></div>
+ <div class="row"><button id="rewatch">Rewatch the video</button></div></div>`;
+}
+function embed(){
  const url=lobbyUrl();
- return `<div class="step"><div class="num">Step 3 of 3</div><h2>Schedule your onboarding call</h2>
- <p class="help">We'll be preparing your personalized onboarding materials over the next 3–4 days. Please select a convenient time below to review everything with your dedicated Client Success Manager.</p>
- <div class="when"><span>Your Client Success Manager: <b>${esc(C.repFull||REP)}</b></span><span>Earliest available: <b>${fmtDay(earliest())}</b></span></div>
- ${url?`<div class="cal"><iframe src="${esc(url)}" title="Book your onboarding call with ${esc(REP)}" loading="lazy" allow="fullscreen"></iframe></div>
- <div class="row"><a href="${esc(url)}" target="_blank" rel="noopener" class="hint">Calendar not loading? Open it in a new tab ↗</a><button id="rewatch">Rewatch the video</button></div>`:'<p class="err">The calendar link isn\'t set up yet.</p>'}</div>`;
+ return url?`<div class="cal"><iframe src="${esc(url)}" title="Book your onboarding call with ${esc(REP)}" loading="lazy"></iframe></div>
+ <p class="hint" style="margin-top:12px">Earliest available: ${fmtDay(earliest())}. <a href="${esc(url)}" target="_blank" rel="noopener">Calendar not loading? Open it in a new tab ↗</a></p>`:'<p class="err">The calendar isn\'t set up yet. Please contact your onboarding team.</p>';
+}
+// Time picker over the rep's Roam booking page: only slots 3+ business days out.
+let P={slots:[],day:'',pick:null,busy:false};
+const dayKey=t=>new Date(t*1000).toLocaleDateString('en-CA');
+async function loadSlots(){
+ const box=$('#picker');if(!box)return;
+ if(!C.roam){box.outerHTML=embed();return}
+ try{
+  const r=await fetch('/slots?rep='+encodeURIComponent(C.rep));const j=await r.json();
+  if(!r.ok||!j.ok)throw new Error(j.error);
+  P.slots=j.slots;P.duration=j.duration;
+  if(!P.slots.some(s=>dayKey(s.start)===P.day))P.day=P.slots[0]?dayKey(P.slots[0].start):'';
+  if(P.pick&&!P.slots.some(s=>s.start===P.pick.start))P.pick=null;
+  drawPicker();
+ }catch(e){const b=$('#picker');b&&(b.outerHTML=embed())}
+}
+function drawPicker(msg=''){
+ const box=$('#picker');if(!box)return;
+ if(!P.slots.length){box.innerHTML=`<p>No open times in the next few weeks.</p><p class="hint">Please reach out to your onboarding team and we'll find a time with ${esc(REP)}.</p>`;return}
+ const days=[...new Set(P.slots.map(s=>dayKey(s.start)))];
+ const dayBtn=k=>{const d=new Date(k+'T12:00:00');return `<button class="day ${k===P.day?'on':''}" data-day="${k}" aria-pressed="${k===P.day}"><span>${d.toLocaleDateString('en-US',{weekday:'short'})}</span><b>${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</b></button>`};
+ const times=P.slots.filter(s=>dayKey(s.start)===P.day);
+ const t=s=>new Date(s.start*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ box.innerHTML=`<h3>Pick a day</h3><div class="days">${days.map(dayBtn).join('')}</div>
+ <h3 style="margin-top:18px">Pick a time${P.duration?` · ${P.duration} min call`:''}</h3>
+ <div class="times">${times.map(s=>`<button class="time ${P.pick&&P.pick.start===s.start?'on':''}" data-start="${s.start}">${t(s)}</button>`).join('')}</div>
+ ${P.pick?`<div class="confirm"><p class="booked">${esc(fmtSlot(P.pick.start))}</p>
+  <div class="grid"><div class="field"><label class="sub" for="b-name">Your name</label><input id="b-name" value="${esc(S.A.name)}" autocomplete="name"></div>
+  <div class="field"><label class="sub" for="b-email">Send the invite to</label><input id="b-email" type="email" value="${esc(S.A.email)}" autocomplete="email"></div></div>
+  <div class="err" id="berr">${esc(msg)}</div>
+  <div class="row" style="margin-top:8px"><button class="go" id="confirm" ${P.busy?'disabled':''}>${P.busy?'Booking…':'Confirm booking'}</button></div></div>`:(msg?`<div class="err">${esc(msg)}</div>`:'')}`;
+ if(P.pick)box.querySelector('.time.on')?.scrollIntoView({block:'nearest'});
+}
+async function confirmBooking(){
+ const name=$('#b-name').value.trim(),email=$('#b-email').value.trim();
+ if(!name){$('#berr').textContent='Please add your name.';return}
+ if(!/^\S+@\S+\.\S+$/.test(email)){$('#berr').textContent='Please add a valid email for the calendar invite.';return}
+ P.busy=true;drawPicker();
+ try{
+  const r=await fetch('/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:S.id||uid(),rep:C.rep,start:P.pick.start,end:P.pick.end,tz:localTZ,name,email,firm:S.A.firm})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){S.booked={start:j.start,end:j.end,email};save();P.busy=false;render();window.scrollTo({top:0});return}
+  P.busy=false;
+  if(j.error==='taken'){P.pick=null;await loadSlots();drawPicker('Sorry, that time was just taken. Please pick another.');return}
+  drawPicker('We couldn\'t book that time. Please try again, or pick another time.');
+ }catch(e){P.busy=false;drawPicker('We couldn\'t reach the calendar. Please try again.')}
 }
 
 // ---- Video: placeholder, MP4 or YouTube. Completion unlocks scheduling. ----
@@ -266,6 +342,9 @@ stage.addEventListener('click',async e=>{
  else if(t.id==='submit')submit();
  else if(t.id==='copy'){try{await navigator.clipboard.writeText(text());$('#smsg').textContent='Copied.'}catch(x){$('#smsg').textContent='Copy was blocked.'}}
  else if(t.id==='tobook'&&S.watched){S.stage='book';if(!S.calOpened){S.calOpened=true;track('calendar')}save();render();window.scrollTo({top:0})}
+ else if(t.dataset.day){P.day=t.dataset.day;P.pick=null;drawPicker()}
+ else if(t.dataset.start){P.pick=P.slots.find(s=>s.start===+t.dataset.start)||null;drawPicker();$('#confirm')?.scrollIntoView({block:'center',behavior:'smooth'})}
+ else if(t.id==='confirm')confirmBooking();
  else if(t.id==='rewatch'){S.stage='video';save();render();window.scrollTo({top:0})}
 });
 $('#steps').addEventListener('click',e=>{const t=e.target.closest('button[data-go]');if(!t||t.disabled)return;S.stage=t.dataset.go;if(S.stage==='book'&&!S.calOpened){S.calOpened=true;track('calendar')}save();render();window.scrollTo({top:0})});

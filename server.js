@@ -12,6 +12,8 @@ const WEBHOOK = (process.env.SHEET_WEBHOOK_URL || "").trim();
 const TEMPLATE = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const FIELDS = ["id", "rep", "submittedAt", "name", "firm", "email", "ideal", "pain", "solve", "services", "pageUrl"];
 const EVENTS = { video: "videoCompletedAt", calendar: "calendarOpenedAt" };
+const ROAM = "https://api.ro.am/v1/public/lobby";
+const TZ = "America/New_York";
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 
 const pages = {};
@@ -56,15 +58,97 @@ async function toSheet(params) {
   return false;
 }
 
+// ---- Booking window: first bookable day is `businessDays` business days after today (US Eastern) ----
+function etToday() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return new Date(Date.UTC(+p.year, +p.month - 1, +p.day, 12));
+}
+const ymd = d => d.toISOString().slice(0, 10);
+function earliestDay() {
+  const d = etToday(); let n = 0;
+  while (n < shared.businessDays) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w > 0 && w < 6) n++; }
+  return d;
+}
+// Unix seconds at 00:00 US Eastern on a given calendar day.
+function etMidnight(day) {
+  const guess = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
+  const off = new Date(guess).toLocaleString("en-US", { timeZone: TZ, timeZoneName: "shortOffset" }).match(/GMT([+-]\d+)/);
+  return Math.floor(guess / 1000) - (off ? +off[1] : -5) * 3600;
+}
+
+// ---- Roam public booking API (https://ro.am/<handle>.llm) ----
+const slotCache = new Map();
+async function openSlots(key) {
+  const f = funnels[key], hit = slotCache.get(key);
+  if (hit && Date.now() - hit.at < 60000) return hit.data;
+  const first = earliestDay(), last = new Date(first); last.setUTCDate(last.getUTCDate() + (shared.bookingWindowDays || 28));
+  const q = new URLSearchParams({ handle: f.roam.handle, slug: f.roam.slug || "", from: ymd(first), to: ymd(last), timeZone: TZ });
+  const r = await fetch(`${ROAM}/availability?${q}`, { headers: { accept: "application/json" } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok || !Array.isArray(j.slots)) throw new Error(`Roam availability ${r.status} ${j.error || ""}`);
+  const min = etMidnight(first);
+  const data = { earliest: ymd(first), slots: j.slots.filter(s => Number.isInteger(s.start) && Number.isInteger(s.end) && s.start >= min) };
+  slotCache.set(key, { at: Date.now(), data });
+  return data;
+}
+let formCache = {};
+async function notesField(key) {
+  if (formCache[key]) return formCache[key];
+  const f = funnels[key].roam;
+  const page = await (await fetch(`https://ro.am/${f.handle}${f.slug ? "/" + f.slug : ""}.json`)).json();
+  const fields = page.bookingForm?.fields || [];
+  formCache[key] = { notes: fields.find(x => /note/i.test(x.name))?.id || "", duration: page.duration?.defaultMinutes || 0 };
+  return formCache[key];
+}
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname.replace(/\/+$/, "") || "/";
   if (req.method === "GET") {
     if (p === "/health") return send(res, 200, { ok: true, sheetConfigured: !!WEBHOOK, funnels: Object.keys(funnels) });
+    if (p === "/slots") {
+      const key = url.searchParams.get("rep");
+      if (!funnels[key]?.roam) return send(res, 404, { ok: false, error: "no booking api" });
+      try {
+        const [d, form] = await Promise.all([openSlots(key), notesField(key).catch(() => ({}))]);
+        return send(res, 200, { ok: true, ...d, duration: form.duration || null });
+      } catch (e) { console.error("Slots failed", key, e.message); return send(res, 502, { ok: false, error: "unavailable" }); }
+    }
     if (p === "/" || p === "/index.html") return send(res, 302, "", "text/plain", { location: "/" + defaultFunnel });
     const key = p.slice(1).toLowerCase();
     if (pages[key]) return send(res, 200, pages[key], "text/html; charset=utf-8");
     return send(res, 404, "Not found", "text/plain");
+  }
+  if (req.method === "POST" && p === "/book") {
+    let b;
+    try { b = await readJson(req); } catch { return send(res, 400, { ok: false, error: "bad request" }); }
+    const key = b.rep, f = funnels[key];
+    const name = String(b.name || "").trim().slice(0, 200), email = String(b.email || "").trim().slice(0, 200);
+    if (!f?.roam || !ID_RE.test(String(b.id || "")) || !name || !/^\S+@\S+\.\S+$/.test(email)) return send(res, 400, { ok: false, error: "bad request" });
+    const tz = (() => { try { new Intl.DateTimeFormat("en-US", { timeZone: b.tz }); return String(b.tz); } catch { return TZ; } })();
+    // Re-check against fresh availability: the slot must exist and respect the business-day window.
+    slotCache.delete(key);
+    let slot;
+    try { slot = (await openSlots(key)).slots.find(s => s.start === b.start && s.end === b.end); }
+    catch (e) { console.error("Book: availability failed", e.message); return send(res, 502, { ok: false, error: "unavailable" }); }
+    if (!slot) return send(res, 409, { ok: false, error: "taken" });
+    const form = await notesField(key).catch(() => ({}));
+    const body = { handle: f.roam.handle, slug: f.roam.slug || "", bookingSlot: { start: slot.start, end: slot.end }, timeZone: tz, booker: { email, name }, responses: [] };
+    const firm = String(b.firm || "").trim().slice(0, 200);
+    if (form.notes) body.responses.push({ fieldId: form.notes, value: `Onboarding call (booked via onboarding funnel)${firm ? ". Firm: " + firm : ""}` });
+    try {
+      const r = await fetch(`${ROAM}/book`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.ok === false) {
+        console.error("Roam book failed", r.status, JSON.stringify(j).slice(0, 300));
+        return send(res, r.status === 409 || /slot|avail|taken/i.test(j.error || "") ? 409 : 502, { ok: false, error: r.status === 409 ? "taken" : "booking failed" });
+      }
+      slotCache.delete(key);
+      console.log("Booked", key, b.id, new Date(slot.start * 1000).toISOString());
+      toSheet({ action: "update", id: b.id, callBookedFor: new Date(slot.start * 1000).toISOString() }).catch(() => {});
+      return send(res, 200, { ok: true, start: slot.start, end: slot.end });
+    } catch (e) { console.error("Roam book error", e.message); return send(res, 502, { ok: false, error: "booking failed" }); }
   }
   if (req.method === "POST" && (p === "/submit" || p === "/event")) {
     let b;

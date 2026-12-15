@@ -1,22 +1,23 @@
 /**
  * Onboarding funnel -> Google Sheet (v2)
- * One row per client: questionnaire answers, then the time they finished the video and
- * the time they reached the scheduling calendar.
+ * One row per client: questionnaire answers, then the time they finished the video, the
+ * time they reached the scheduling calendar, and the onboarding call they booked.
  *
  * Setup / update: open the Sheet > Extensions > Apps Script > replace everything with this
  * file > Save > Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
  * Editing the existing deployment keeps the same /exec URL.
  */
-var SCRIPT_VERSION = '2.0';
+var SCRIPT_VERSION = '2.1';
 var TAB = 'Onboarding Funnel';
 var COLS = [
   ['submittedAt', 'Submitted'], ['rep', 'Client Success Manager'], ['name', 'Name'], ['firm', 'Firm'],
   ['email', 'Email'], ['ideal', 'Ideal client'], ['pain', 'Biggest pain points'],
   ['solve', 'Problems they solve'], ['services', 'Services & strategies'],
   ['videoCompletedAt', 'Video completed'], ['calendarOpenedAt', 'Calendar opened'],
-  ['pageUrl', 'Funnel URL'], ['id', 'Submission ID']
+  ['pageUrl', 'Funnel URL'], ['id', 'Submission ID'],
+  ['callBookedFor', 'Call booked for'] // added in 2.1: kept last so existing rows don't shift
 ];
-var UPDATABLE = ['videoCompletedAt', 'calendarOpenedAt'];
+var UPDATABLE = ['videoCompletedAt', 'calendarOpenedAt', 'callBookedFor'];
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -25,6 +26,10 @@ function sheet_() {
     sh.appendRow(COLS.map(function (c) { return c[1]; }));
     sh.getRange(1, 1, 1, COLS.length).setFontWeight('bold');
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < COLS.length) {
+    var hdr = sh.getRange(1, 1, 1, COLS.length);
+    hdr.setValues([COLS.map(function (c) { return c[1]; })]);
+    hdr.setFontWeight('bold');
   }
   return sh;
 }
@@ -57,7 +62,7 @@ function doPost(e) {
       for (var r = ids.length - 1; r >= 0; r--) {
         if (String(ids[r][0]) === String(p.id)) {
           UPDATABLE.forEach(function (k) {
-            if (!p[k]) return;
+            if (!p[k] || !col_(k)) return;
             var cell = sh.getRange(r + 2, col_(k));
             if (!cell.getValue()) cell.setValue(clean_(p[k]));
           });

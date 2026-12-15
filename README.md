@@ -27,18 +27,17 @@ Each client gets one row in the **Onboarding Funnel** tab of the Google Sheet: a
 
 ## The 3-business-day booking window
 
-The funnel can't hide slots inside Roam, so the window is enforced by Roam's **minimum notice** setting, using two booking pages per rep:
+Step 3 is a time picker the funnel draws itself, on top of the rep's Roam booking page:
 
-| Page | Roam minimum notice | Shown to visitors on (US Eastern) |
-| --- | --- | --- |
-| `lobbyShort` | 3 days | Sunday, Monday, Tuesday |
-| `lobbyLong` | 5 days | Wednesday – Saturday |
+1. The server asks Roam's public booking API for the rep's open times (`GET /slots?rep=colin`) and drops everything before the 3rd business day (US Eastern). Change `businessDays` in `funnels.js` to move the line.
+2. The client picks a day and time, shown in their own time zone. Their name and email come from the questionnaire.
+3. **Confirm booking** posts to `/book`. The server checks the time again against fresh availability and the 3-day rule, then books it in Roam. Roam sends the calendar invite. The Sheet gets the time in **Call booked for**.
 
-That puts the earliest bookable slot on the 3rd business day (the 4th for Saturday visitors). Set both URLs in `funnels.js`.
+**Each rep's Roam booking page must allow agent booking** (Roam: booking page settings, "AI agents can book via API"). Until it does, the funnel falls back to showing the Roam page itself (`lobbyShort`/`lobbyLong`), which can't hide early slots.
 
-## Adding a rep (e.g. Colin)
+## Adding a rep
 
-Add an entry to `funnels` in `funnels.js` with `repName`, `repFull`, `lobbyShort` and `lobbyLong`, then push. The funnel is live at `/colin`.
+Add an entry to `funnels` in `funnels.js` with `repName`, `repFull`, `roam.handle` (from `ro.am/<handle>`) and `lobbyShort`/`lobbyLong` (the fallback page), then push. The funnel is live at `/<key>`.
 
 ## Adding the video
 
