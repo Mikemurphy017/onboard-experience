@@ -125,9 +125,9 @@ const Q=[
  {id:'ideal',title:"Who is your ideal client?",help:"Describe the one or two types of clients you most want more of. Be as specific as you can:<ul><li>Age range and life stage</li><li>Profession or industry</li><li>Investable assets or income level</li><li>Location, if it matters</li></ul>",ph:"e.g. Married business owners, 50–65, planning a sale in the next 5 years, $1M+ investable…"},
  {id:'pain',title:"What are their biggest pain points?",help:"What keeps them up at night before they meet you? Use the words they use: the worries, frustrations and problems they describe.",ph:"e.g. Worried they'll run out of money, overpaying in taxes, no plan for the business exit…"},
  {id:'solve',title:"What specific problems do you help them solve?",help:"Name the concrete problems you fix for them, and the result they get.",ph:"e.g. I turn a lump sum into a reliable retirement paycheck and cut their lifetime tax bill…"},
- {id:'services',title:"What services or strategies do you provide to help them get there?",help:"List the services, planning approaches or strategies you use to deliver those outcomes.",ph:"e.g. Retirement income planning, Roth conversions, exit planning, estate coordination…"}
+ {id:'services',title:"What is your Super Power?",help:"What makes you unique? What do you do for clients that other advisors don't, or can't? Think about your background, your process, a specialty, or the reason clients tell you they chose you.",ph:"e.g. I was a CPA for 12 years, so every plan starts with taxes. Clients say I'm the first advisor who explained it in plain English…"}
 ];
-const labels={ideal:'Ideal client',pain:'Biggest pain points',solve:'Problems you solve',services:'Services & strategies'};
+const labels={ideal:'Ideal client',pain:'Biggest pain points',solve:'Problems you solve',services:'Your super power'};
 const KEY='onboardingFunnel.'+(C.rep||'default')+'.v2';
 const blank={stage:'welcome',q:0,A:{name:'',firm:'',email:'',ideal:'',pain:'',solve:'',services:''},id:'',submitted:false,watched:false,watchedTo:0,calOpened:false,booked:null};
 let S=structuredClone(blank);

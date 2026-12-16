@@ -8,7 +8,7 @@ The client onboarding funnel. One funnel per Client Success Manager, at `/<rep>`
    - Who is your ideal client?
    - What are their biggest pain points?
    - What specific problems do you help them solve?
-   - What services or strategies do you provide to help them get there?
+   - What is your Super Power? (what makes you unique)
 2. **Onboarding video**: 60–90 seconds. The calendar stays locked until it ends. MP4 videos can't be skipped ahead; YouTube unlocks on the video's end event. Clients can rewatch any time.
 3. **Schedule the call**: the rep's Roam booking page, embedded, with the earliest bookable date shown (3 business days out, US Eastern).
 

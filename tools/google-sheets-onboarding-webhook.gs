@@ -12,7 +12,7 @@ var TAB = 'Onboarding Funnel';
 var COLS = [
   ['submittedAt', 'Submitted'], ['rep', 'Client Success Manager'], ['name', 'Name'], ['firm', 'Firm'],
   ['email', 'Email'], ['ideal', 'Ideal client'], ['pain', 'Biggest pain points'],
-  ['solve', 'Problems they solve'], ['services', 'Services & strategies'],
+  ['solve', 'Problems they solve'], ['services', 'Super power'],
   ['videoCompletedAt', 'Video completed'], ['calendarOpenedAt', 'Calendar opened'],
   ['pageUrl', 'Funnel URL'], ['id', 'Submission ID'],
   ['callBookedFor', 'Call booked for'] // added in 2.1: kept last so existing rows don't shift
