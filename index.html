@@ -181,7 +181,7 @@ function welcome(){
  return `<div class="step"><h1>Welcome aboard. Let's get you set up.</h1>
  <p class="help">Three quick steps before your onboarding call with ${esc(REP)}. Your answers shape your profile, messaging and targeting, so the more detail, the better.</p>
  <ol class="plan"><li><i>Step 1 · 5 min</i><b>Onboarding questionnaire</b><span>Four questions about who you serve and how you help them.</span></li>
- <li><i>Step 2 · 90 sec</i><b>Watch the onboarding video</b><span>How it works, the warm-up phase and what happens next.</span></li>
+ <li><i>Step 2 · 2½ min</i><b>Watch the onboarding video</b><span>How it works, the warm-up phase and what happens next.</span></li>
  <li><i>Step 3 · 1 min</i><b>Schedule your call</b><span>Pick a time to review your personalized materials.</span></li></ol>
  <div class="row"><button class="go" id="start">${S.submitted?'Continue':'Start'}</button><span class="hint">press <kbd>Enter ↵</kbd></span></div></div>`;
 }
@@ -209,7 +209,7 @@ function review(){
 function video(){
  const pct=Math.round((S.watchedTo||0)*100);
  return `<div class="step"><div class="num">Step 2 of 3</div><h2>Watch your onboarding video</h2>
- <p class="help">About 90 seconds on how the service works, the warm-up phase, what happens next and what we'll need from you. Your calendar unlocks when the video ends, and you can come back to it any time.</p>
+ <p class="help">About 2½ minutes on how the service works, the warm-up phase, what happens next and what we'll need from you. Your calendar unlocks when the video ends, and you can come back to it any time.</p>
  <div class="video" id="vbox">${C.videoUrl?'':`<div class="ph"><div><button class="play" id="phplay" aria-label="Play video">▶</button><p>Onboarding video coming soon. This placeholder plays for ${C.placeholderSeconds||20} seconds.</p></div></div>`}</div>
  <div class="vbar" aria-hidden="true"><i id="vprog" style="width:${S.watched?100:pct}%"></i></div>
  <div class="vmeta"><span id="vstat">${S.watched?'Watched':'Not watched yet'}</span><span>${S.watched?'':'Calendar locked until the end'}</span></div>
@@ -297,10 +297,10 @@ function setupVideo(){
    const t=setInterval(()=>{if(!document.body.contains(box))return clearInterval(t);try{const d=p.getDuration(),c=p.getCurrentTime();if(d)progress(c/d)}catch(e){}},500)};
   if(window.YT&&YT.Player)go();else{window.onYouTubeIframeAPIReady=go;if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}}return}
  // MP4 / self-hosted: no skipping ahead past what's been watched.
- box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(u)}"></video>`;
+ box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(u)}"${C.videoPoster?` poster="${esc(C.videoPoster)}"`:''}></video>`;
  const v=box.querySelector('video');let max=0;
  v.addEventListener('loadedmetadata',()=>{max=(S.watchedTo||0)*v.duration});
- v.addEventListener('timeupdate',()=>{if(!v.seeking&&v.currentTime>max&&v.currentTime-max<2)max=v.currentTime;if(v.duration)progress(max/v.duration)});
+ v.addEventListener('timeupdate',()=>{if(!v.seeking&&v.currentTime>max&&v.currentTime-max<2*Math.max(1,v.playbackRate))max=v.currentTime;if(v.duration)progress(max/v.duration)});
  v.addEventListener('seeking',()=>{if(!S.watched&&v.currentTime>max+1)v.currentTime=max});
  v.addEventListener('ended',()=>{if(S.watched||max>=v.duration-2)finished()});
 }

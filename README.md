@@ -39,9 +39,11 @@ Step 3 is a time picker the funnel draws itself, on top of the rep's Roam bookin
 
 Add an entry to `funnels` in `funnels.js` with `repName`, `repFull`, `roam.handle` (from `ro.am/<handle>`) and `lobbyShort`/`lobbyLong` (the fallback page), then push. The funnel is live at `/<key>`.
 
-## Adding the video
+## The video
 
-Set `shared.videoUrl` in `funnels.js` to a direct `.mp4` URL or a YouTube link (or per rep, inside that rep's entry). Leave it empty for the placeholder.
+The onboarding video is `media/onboarding.mp4` (2:27, compressed for the web) with the still `media/onboarding-poster.jpg`. The server streams it from `/media/`. Clients can't skip ahead past what they've watched, and the calendar unlocks when it ends.
+
+To replace it, swap those files (same names) and push. A YouTube link in `videoUrl` in `funnels.js` also works.
 
 ## Google Sheet setup
 

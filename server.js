@@ -16,6 +16,26 @@ const ROAM = "https://api.ro.am/v1/public/lobby";
 const TZ = "America/New_York";
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 
+// Files in media/ (the onboarding video and its poster), with range requests so video can stream and seek.
+const MEDIA_DIR = path.join(__dirname, "media");
+const TYPES = { ".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png", ".webm": "video/webm" };
+function serveMedia(req, res, name) {
+  const file = path.join(MEDIA_DIR, path.basename(name));
+  let st;
+  try { st = fs.statSync(file); } catch { return send(res, 404, { ok: false, error: "not found" }); }
+  const head = { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400" };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+  if (m && (m[1] || m[2])) {
+    let start = m[1] ? Number(m[1]) : Math.max(0, st.size - Number(m[2]));
+    let end = m[1] && m[2] ? Math.min(Number(m[2]), st.size - 1) : st.size - 1;
+    if (start > end || start >= st.size) { res.writeHead(416, { "Content-Range": `bytes */${st.size}` }); return res.end(); }
+    res.writeHead(206, { ...head, "Content-Range": `bytes ${start}-${end}/${st.size}`, "Content-Length": end - start + 1 });
+    return req.method === "HEAD" ? res.end() : fs.createReadStream(file, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { ...head, "Content-Length": st.size });
+  return req.method === "HEAD" ? res.end() : fs.createReadStream(file).pipe(res);
+}
+
 const pages = {};
 for (const [key, f] of Object.entries(funnels)) {
   const cfg = JSON.stringify({ rep: key, ...shared, ...f }).replace(/</g, "\\u003c");
@@ -105,6 +125,7 @@ async function notesField(key) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname.replace(/\/+$/, "") || "/";
+  if ((req.method === "GET" || req.method === "HEAD") && p.startsWith("/media/")) return serveMedia(req, res, p.slice(7));
   if (req.method === "GET") {
     if (p === "/health") return send(res, 200, { ok: true, sheetConfigured: !!WEBHOOK, funnels: Object.keys(funnels) });
     if (p === "/slots") {

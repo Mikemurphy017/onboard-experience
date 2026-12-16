@@ -7,14 +7,16 @@
 //   funnel falls back to embedding the page at lobbyShort/lobbyLong.
 // lobbyShort / lobbyLong: fallback booking pages. Sun–Tue visitors get lobbyShort, Wed–Sat
 //   get lobbyLong (set to 3 and 5 days minimum notice in Roam to keep the same window).
-// videoUrl: YouTube link or a direct .mp4 URL. Empty = placeholder video.
+// videoUrl: YouTube link, a direct .mp4 URL, or a file in media/ ("/media/x.mp4"). Empty = placeholder video.
+// videoPoster: still shown before an .mp4 plays.
 module.exports = {
   defaultFunnel: "lloyd",
   shared: {
     brand: "Client onboarding",
     businessDays: 3,
     bookingWindowDays: 28,
-    videoUrl: "",
+    videoUrl: "/media/onboarding.mp4",
+    videoPoster: "/media/onboarding-poster.jpg",
     placeholderSeconds: 20,
   },
   funnels: {
